@@ -1,0 +1,47 @@
+# Once a month Dependabot suggests updates as pull requests. It never merges them itself.
+# A new version has to be out for 7 days first. Security fixes come at once, whatever the schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 4
+    groups:
+      # Everything small in one pull request.
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      # A new major of Next.js or React comes alone, with the packages that must move with it.
+      next-major:
+        patterns: [next, "@next/*", eslint-config-next]
+        update-types: [major]
+      react-major:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+        update-types: [major]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # These majors have to wait for Next.js (typescript, eslint) or for the Node version we run (@types/node).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  # The actions used in .github/workflows, pinned to a commit there.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
